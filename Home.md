@@ -66,19 +66,6 @@
 
 				$ git push origin master 
 
-		5. Criar branches (versões do seu repositório em um determinado estado)
-
-				$ git branch teste
-
-		6. Alternar entre branches 
-
-				$ git checkout master
-
-				$ git checkout teste
-
-		7. Listar os branches criados
-
-				$ git branch
 
 4. Gerenciar as dependências do projeto
 
@@ -162,11 +149,12 @@ Exemplo:
 	]
 
 
-* urlpatterns é uma lista que contém os mapeamentos uma view para uma URL
+* urlpatterns é uma lista que contém os mapeamentos de uma view para uma URL
 * views.index se refere a função index() presente no arquivo my_app/views.py
 * name é um parâmetro adicional que identifica a view
 * expressões regulares:
-	^ começa com, $ termina com
+    
+    ^ começa com, $ termina com
 
 	1. Em seguida crie o arquivo my_app/urls.py (na pasta do aplicativo)
 
@@ -435,19 +423,19 @@ Exemplo:
     
     7. Relacionamentos entre as tabelas
         1. O Django possui três tipos de campos para representar os relacionamentos entre as tabelas:
-            * ForeignKey(model, on_delete)
+            1. ForeignKey(model, on_delete)
 Relacionamento de muitos-para-um. Possui dois argumentos obrigatórios:
 model: a classe a qual o modelo está relacionado;
 on_delete: qual o comportamento do banco de dados ao excluir um registro (CASCADE, PROTECT, SET_NULL, SET_DEFAULT, DO_NOTHING)
 
-            * ManyToManyField(model)
+            2. ManyToManyField(model)
 Relacionamento de muitos-para-muitos. Requer um argumento: a classe a qual está se relacionando
 
-            * OneToOneField(model)
+            3. OneToOneField(model)
 Relacionamentos de um-para-um. Requer um argumento: a classe a qual está se relacionando
     
     8. Criando e migrando o banco de dados
-        1. Com os modelos criados, devemos inicializar o banco de dados, para criando o banco de dados e suas tabelas:
+        1. Com os modelos criados, devemos inicializar o banco de dados, para criar o banco de dados e suas tabelas:
 
                 $ python manage.py migrate
      
@@ -459,74 +447,17 @@ Relacionamentos de um-para-um. Requer um argumento: a classe a qual está se rel
 
                 $ python manage.py makemigrations <nome_do_app>
         
-            * Troque <nome_do_app> pelo nome do aplicaitivo Django (ex: rango)
-        
-        4. Para confirmar as migrações realizadas no app, é necessário executar novamente: 
+        4. Para confirmar as migrações realizadas no aplicativo, é necessário executar novamente: 
 
                 $ python manage.py migrate
-      
-    9. Shell do Django
-        1. O Django fornece um shell onde são possíveis realizar as operações de CRUD (Create, Read, Update, Delete) no banco de dados
-        2. Para executar o shell, basta digitar no terminal:
-                
-                $ python manage.py shell
-
-        3. Principais comandos de manipulação de dados
-         
-            * Importando os modelos criados em ```models.py```:
-            
-                    >>> from rango.models import Category
-         
-            * Exibindo todos os objetos criados:
-         
-                    >>> print (Category.objects.all())
-        
-            * Inserindo dados:
-                
-                    >>> category = Category(name='Esportes')       
-               
-            * Salva as informações no banco de dados
-               
-                    >>> category.save()
-             
-            * Consultas
-                
-               Retorna apenas um objeto (deve passar como parâmetro um atributo da  classe Category):
-    
-                    >>> Category.objects.get(pk=1)
-                   
-               Retorna vários objetos:
-    
-                    >>> Category.objects.filter(name="Esportes")
-                    
-               Retorna os últimos 5 registros
-    
-                    >>> print (Category.objects.all()[:5])
-                    
-               Ordenação por atributos
-    
-                    >>> Category.objects.order_by('name')
-    
-            * Atualização
-                
-                Alterando o valor de um atributo
-                
-                    >>> c = Category.objects.get(pk=1)
-                    >>> c.name='Política'
-                    >>> c.save()
-    
-            * Remoção
-            
-                    >>> c = Category.objects.get(pk=1)
-                    >>> c.delete()
-
-    10. Acessando a interface administrativa do Django
-        1. A interface de admin do Django permite ver as tabelas criadas, além de permitir todas as operações comuns em um banco de dados.
+                 
+    9. Acessando a interface administrativa do Django
+        1. A interface de admin do Django permite ver as tabelas criadas, além de excluir, inserir e editar dados.
         2. É necessário criar usuário e senha para acessar essa interface, executando o comando:
         
                 $ python manage.py createsuperuser
         
-        3. Preencha com usuário e senha (o email é opcional)
+        3. Preencha com usuário, senha e email (opcional)
         4. Execute o servidor
 
                 $ python manage.py runserver
@@ -535,10 +466,267 @@ Relacionamentos de um-para-um. Requer um argumento: a classe a qual está se rel
 
                 http://localhost:8000/admin
 
-        6. Entre com usuário e senha criados
-        7. Para que os modelos criados em ```models.py``` apareçam nesta interface, é necessário editar o arquivo admin.py (localizado em ```<nome_do_app>/admin.py```)
+        6. Entre com usuário e senha
+        7. Para que os modelos criados em ```models.py``` apareçam nesta interface, é necessário editar o arquivo ```admin.py``` (localizado em ```myapp/admin.py```)
         8. Neste arquivo, insira as seguintes linhas:
         
                 admin.site.register(<model>)
                 
             * Troque ```<model>``` pelo nome das classes definidas em ```models.py```. Insira quantas linhas forem necessárias.
+
+    10. Personalizando a interface administrativa do Django
+        1. É possível modificar a aparência da interface admin do Django. Para isso é necessário modificar o arquivo ```admin.py```
+        
+        * Exemplo:
+        
+                class PageAdmin(admin.ModelAdmin):
+                    list_display = ['title', 'url', 'category', 'views']
+                    list_filter = ['title']
+                    search_fields = ['title']
+                    fieldsets = [
+                        ('Página', {'fields': ['category', 'title', 'url']}),
+                        ('Views', {'fields': ['views']})
+                    ]
+                    
+               admin.site.register(PageAdmin)
+                    
+            1. Toda classe herda de ```admin.ModelAdmin```
+            2. ```PageAdmin``` está relacionado com o model ```Page``` definido em ```models.py```
+            3. ```list_display```: altera os campos a serem exibidos na tela de edição
+            4. ```list_filter```: permite filtrar os registros através de um atributo
+            5. ```search_fields```: exibe um campo de pesquisa
+            6. ```fieldsets```: separa os campos por categorias
+            
+16. Models, templates e views
+    1. Após criar os modelos e o script de população do banco de dados, é necessário interligar os models, templates e views para gerar conteúdo dinâmico.
+        1. No arquivo ```views.py``` importe os modelos a serem utilizados
+        
+                from rango.models import Category
+        
+        2. Na view, crie as consultas para obter os dados que irão ser apresentados
+        3. Passe os dados como contexto para o template
+        
+                def index(request):
+                    category_list = Category.objects.order_by('-likes')[:5]
+                    print('Categorias: ', category_list, len(category_list))
+                
+                    context_dict = {'categories': category_list}
+                    return render(request, 'rango/index.html', context=context_dict)
+        
+            * ```category_list``` retorna as categorias cadastradas no banco de dados
+            * ```Category.objects.order_by```: retorna o resultado ordenando pelo número de likes
+            * ```'-likes'```: o sinal de - indica ordenação decrescente
+            * ```[:5]``` limita em 5 o número de registros
+            * ```context_dict``` representa o dicionário com o resultado da consulta (```category_list```), que será passado para o template
+            * A função ```render()``` recebe como parâmetros a requisição (```request```), o template (```index.html```), e o contexto (```context_dict```)
+                        
+        4. Crie ou modifique o template para exibir os dados do contexto
+        
+                <!DOCTYPE html>
+                <html>
+                
+                    {% load staticfiles %}
+                
+                    <head>
+                        <title>Rango</title>
+                    </head>
+                
+                    <body>
+                        <h1>Rango says...</h1>
+                        <div>
+                            hey there partner! <br /><br />
+                        </div>
+                
+                        <div>
+                        {% if categories %}
+                            <ul>
+                               {% for category in categories %}
+                                  <li>{{ category.name }} - {{ category.likes }} likes</li>
+                               {% endfor %}
+                            </ul>
+                
+                        {% else %}
+                
+                            <h4>Não existem categorias cadastradas.</h4>
+                
+                        {% endif %}
+                
+                        </div>
+                
+                        <div>
+                            <a href="/rango/about/">About</a><br />
+                            <br>
+                            <img width="400px" height="400px" src="{% static 'images/rango.jpg' %}" alt="Picture of Rango"/>
+                        </div>
+                    </body>
+                
+                </html>
+
+            * Todos os comandos entre ```{% %}``` são específicos da linguagem de templates do Django
+            * O código acima verifica se a variável categories existe, e então percorre a lista, exibindo o nome e o número de likes para cada categoria. Se não existem categorias, uma mensagem é exibida.
+        
+        5. Mapeie a URL para a view (no arquivo ```urls.py```)
+        
+                url(r'^$', views.index, name='index'),
+
+    2. Criando a página de detalhes
+        1. O próximo passo é listar as páginas que pertencem a cada categoria.
+        2. O principal problema está nas URLs. Podemos criar uma URL do tipo ```rango/category/1```, mas não é possível saber o nome da categoria apenas pelo id.
+        3. Para resolver este problema, o ideal é criar URLs limpas. Por exemplo: ```rango/category/python``` torna melhor a usabilidade e acessibilidade do site para os usuários
+        4. O Django fornece a função slugify para substituir espaços em branco em hifens. Exemplo: "Django Tutorial" para "django-tutorial". Não é recomendado criar URLs com espaços, por questões de segurança.
+        5. Atualizando os modelos. Modifique a classe ```Category``` em ```models.py``` e adicione um campo ```slug```do tipo ```SlugField```. Além disso, adicione um método ```save()```, que irá atualizar o valor da variável slug toda vez que uma categoria for inserida no banco de dados. 
+        
+                class Category(models.Model):
+                    name = models.CharField(max_length=128, unique=True)
+                    views = models.IntegerField(default=0)
+                    likes = models.IntegerField(default=0)
+                    slug = models.SlugField()
+                    
+                    def save(self, *args, **kwargs):
+                        self.slug = slugify(self.name)
+                        super(Category, self).save(*args, **kwargs)
+                        
+                    class Meta:
+                        verbose_name_plural = 'categories'
+                    
+                    def __str__(self):
+                        return self.name
+
+        6. Realize as migrações (migrate e makemigrations) e execute o script de população novamente
+        
+        7. Para exibir as páginas associadas a uma categoria, é necessário:
+            * Importar o model Page em ```views.py```
+            
+                    from rango.models import Page
+                    
+            * Criar uma view ```show_category()```
+
+                    def show_category(request, category_name_slug): 
+                        context_dict = {}
+                
+                        try:
+                            category = Category.objects.get(slug=category_name_slug)
+                            pages = Page.objects.filter(category=category)
+                    
+                            context_dict['pages'] = pages
+                            context_dict['category'] = category
+                    
+                        except Category.DoesNotExist:
+                            context_dict['category'] = None
+                            context_dict['pages'] = None
+                    
+                        return render(request, 'rango/category.html', context_dict)
+            
+            * Criar um template em ```templates/rango/category.html```
+
+                    <!DOCTYPE html>
+                    <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <title>Rango</title>
+                        </head>
+                        <body>
+                            <div>
+                                {% if category %}
+                    
+                                    <h1>{{ category.name }}</h1>
+                                    {% if pages %}
+                                        <ul>
+                                            {% for page in pages %}
+                                            <li><a href="{{ page.url }}">{{ page.title }}</a></li>
+                                            {% endfor %}
+                                        </ul>
+                    
+                                    {% else %}
+                                        <strong><h4>Não existem páginas relacionadas a esta categoria</h4></strong>
+                                    {% endif %}
+                    
+                                {% else %}
+                                    <h3>Não existe essa categoria</h3>
+                                {% endif %}
+                            </div>
+                    
+                    
+                        </body>
+                    </html>
+            
+            * Atualizar a view index() e o template index.html para exibir os links para exibir a lista de páginas
+
+17. Forms
+    1. O Django permite gerar formulários de maneira simples, que podem coletar informações dos usuários e salvar no banco de dados através dos modelos, além de validar esses dados.
+    2. Criando um formulário
+        1. Crie um arquivo ```forms.py``` no diretório do seu aplicativo. Exemplo: ```rango/forms.py```
+        2. Uma classe deve ser criada para cada model que necessita de um formulário
+        
+                class CategoryForm(forms.ModelForm):
+                    name = forms.CharField(max_length=128, help_text='Informe a categoria')
+                    views = forms.IntegerField(widget=forms.HiddenInput(), initial=0)
+                    likes = forms.IntegerField(widget=forms.HiddenInput(), initial=0)
+                    slug = forms.CharField(widget=forms.HiddenInput(), required=False)
+                
+                    class Meta:
+                        model = Category
+                        fields = ('name',)        
+                 
+            * ```forms.ModelForm``` é um recurso do Django que permite criar um formulário que pode ser acessado pelo usuário, a partir de um model
+            * Cada campo do formulário tem um campo correspondente no model, com o mesmo tipo de dados definido no modelo
+            * ```forms.HiddenInput``` oculta o campo, para que o usuário não possa preencher
+            * O valor 0 em ```initial``` significa que, por padrão, as variáveis ```views``` e ```likes``` terão esse valor.
+            * A classe ```Meta``` possui dois atributos principais: ```model``` (especifica qual o modelo será usado) e ```fields``` (quais campos estarão disponíveis)
+            * Também poderia ser utilizado o atributo ```exclude``` para os campos que não aparecem no formulário
+                           
+        3. Crie uma view para manipular o formulário, incluindo salvar os dados e validação dos dados do formulário
+        
+                from rango.forms import CategoryForm
+                def add_category(request):
+                     form = CategoryForm()
+                     if request.method == 'POST':
+                        form = CategoryForm(request.POST)
+                    
+                    if form.is_valid():
+                        form.save(commit=True)
+                        return index(request)
+                    else:
+                        print(form.errors)
+                        return render(request, 'rango/add_category.html', {'form': form})
+
+        4. Crie o template para exibir o formulário
+        
+            ```
+            <!DOCTYPE html>
+            <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Adicionar categoria</title>
+                </head>
+                        
+                <body>
+                    <h1>Adicionar categoria</h1>
+                    <div>
+                        <form id="category_form" method="post" action="/rango/add_category/">
+                            {% csrf_token %}
+                            {% for hidden in form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+                            {% for field in form.visible_fields %}
+                                {{ field.errors }}
+                                {{ field.help_text }}
+                                {{ field }}
+                            {% endfor %}
+                            <input type="submit" name="submit" value="Criar categoria">
+            
+                        </form>
+                    </div>
+            
+            
+                </body>
+            </html>
+            ```
+            
+            * São criados dois loops: um para percorrer os campos ocultos (```form.hidden_fields```) e os campos visíveis (```form.visible_fields```)
+            * Também serão exibidos os erros (```field.errors```) e um texto de ajuda (```field.help_text```)
+            * ```{% csrf_token %}``` é um recurso de segurança para proteger dados enviados via formulário
+            
+        5. Crie uma URL para a view criada (se a URL ainda não existir)
+    
+                url(r'^add_category/', views.add_category, name='add_category'),
